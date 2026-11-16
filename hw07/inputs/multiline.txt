@@ -1,0 +1,4 @@
+int main(void) {
+    /* a comment with ( in it */
+    return 0;
+}
