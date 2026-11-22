@@ -21,3 +21,9 @@ hw07/tests/test_istack
 
 # study report (LaTeX source, PDF and build files): local only
 hw07/report/
+
+hw08/treestats
+hw08/tests/test_bst
+
+# the original TutorialsPoint code, kept for reference: local only
+hw08/BinarySearchTree.c
