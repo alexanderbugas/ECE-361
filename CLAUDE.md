@@ -3,8 +3,9 @@
 
 ## How the pieces connect
 
-Status: hw01–hw06 finished. hw07–hw09 are empty. project/ is done through
-step 14 (week 6); see project/PROGRESS.md for the step table.
+Status: hw01–hw09 finished. project/ is done through step 19 (week 8); see
+project/PROGRESS.md for the step table. Next: the week 9 report. Freeze:
+Sun Dec 6, 11:59pm.
 
 ### Rule: project/ is self-contained
 - No folder includes from another folder (no `../` in any #include or Makefile).
@@ -28,7 +29,9 @@ and fsm_rgb() in main.c instead.
 | ------------------------------------- | --------------------------------------- |
 | fsm.[ch]: table, fsm_step, *_name     | hw05/lock.[ch]                          |
 | fsm.c: status_pack / status_unpack    | hw01/status.[ch], using get/set_field   |
-| store.[ch]: opaque type, fixed pool   | hw04/tally.[ch] (no malloc)             |
+| store.[ch]: opaque type               | hw04/tally.[ch]                         |
+| store.c: the tree (insert, destroy)   | hw08/bst.c, one node per key + a list   |
+| aux.[ch]: the history stack           | hw07/istack.[ch], overwrites when full  |
 | sensor.c: write *r only on success    | hw03/ptr.c minmax                       |
 | scenario.c: blank and comment lines   | hw02/reading.c                          |
 | main.c: the replay loop               | hw06/main.c                             |
@@ -37,12 +40,13 @@ and fsm_rgb() in main.c instead.
 | fsm table checker (optional test)     | hw05/check.[ch] fsm_check               |
 
 ### Includes inside project/
-- main.c    -> iom361_r4.h, sensor.h, scenario.h, fsm.h, store.h
+- main.c    -> iom361_r4.h, sensor.h, scenario.h, fsm.h, store.h, aux.h
 - fsm.h     -> sensor.h (reading_t);  fsm.c -> bits.h
 - store.h   -> sensor.h (reading_t), fsm.h (state_t)
 - sensor.c  -> iom361_r4.h
 - scenario.[ch], bits.[ch] -> nothing else in the project
-- aux.[ch], report.[ch] -> empty stubs, already in the Makefile's OBJS
+- aux.h     -> fsm.h (action_t, event_t, state_t)
+- report.[ch] -> empty stub, already in the Makefile's OBJS
 - Adding or removing an #include means updating that .o line in the Makefile.
 
 ### Same name, different thing
@@ -55,9 +59,12 @@ and fsm_rgb() in main.c instead.
 - reading: hw02/reading.h is a file reader returning arrays; reading_t in
   sensor.h is one timestamped sample.
 - hw02/readings.c is the original one-file starter, kept for reference.
+- stack: hw07/istack holds ints; project/aux holds aux_note_t history notes,
+  and overwrites its oldest note when it cannot grow (istack returns -1).
+- tree: hw08/bst holds int keys; project/store's tree will hold record_t.
+- ht_t (hw09) is the hash table; nothing in project/ uses it.
 
 ### Not built yet in project/
-- Week 7: aux.[ch] history stack (first malloc/realloc), scenario 2
-- Week 8: tree inside store.c behind the same store.h, store_height tests
-- Week 9: report.[ch] and --report, scenario 6
+- Week 9: report.[ch] and --report, scenario 6. HW9's hash table is not
+  used: its "S4: aux.c becomes this table" is for S4 projects; this one is S1.
 - Week 10: the rest of SPEC.md

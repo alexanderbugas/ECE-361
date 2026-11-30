@@ -75,3 +75,10 @@
 2026-10-06 08:01:14 state=OPEN temp=20.0 rh=85.0 leds=0x0 status=0x00000020
 2026-10-06 08:01:15 state=OPEN temp=20.0 rh=85.0 leds=0x0 status=0x00000020
 2026-10-06 08:01:16 state=OPEN temp=20.0 rh=85.0 leds=0x0 status=0x00000020
+
+last 5 events, newest first:
+2026-10-06 08:01:14 action=STOP cause=MOTOR_OPEN_20 next=OPEN
+2026-10-06 08:00:54 action=START_OPEN cause=HUMID_TRIGGER_HI next=OPENING
+2026-10-06 08:00:49 action=STOP cause=MOTOR_CLOSE_20 next=CLOSED
+2026-10-06 08:00:29 action=START_CLOSE cause=COOL_DRY next=CLOSING
+2026-10-06 08:00:22 action=STOP cause=MOTOR_OPEN_20 next=OPEN

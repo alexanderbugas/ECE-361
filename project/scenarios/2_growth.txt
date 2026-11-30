@@ -1,0 +1,15 @@
+# Scenario 2, growth: more history notes than the stack's starting room of 8,
+# so that it doubles to 16; the last 5 printed after the run must still be the
+# newest 5, in order. Two open-and-close cycles (one on heat, one on humidity)
+# and a third opening: 10 notes. The 9th, START_OPEN on tick 105, is the push
+# that makes the stack grow.
+start 1791273600            # 2026-10-06 08:00:00 UTC
+# tick  temp  rh   switches
+0       26.0  70   0x0      # between the thresholds: stays CLOSED
+5       28.0  70   0x0      # too hot: note 1, START_OPEN on tick 5; note 2, STOP on tick 25 (OPEN)
+30      24.0  70   0x0      # cool and dry: note 3, START_CLOSE on tick 30; note 4, STOP on tick 50 (CLOSED)
+55      20.0  85   0x0      # too humid, though cool: note 5, START_OPEN on tick 55; note 6, STOP on tick 75
+80      20.0  75   0x0      # cool and dry (75 %RH is at the threshold): note 7, START_CLOSE on tick 80;
+                            # note 8, STOP on tick 100 (CLOSED)
+105     29.0  60   0x0      # too hot: note 9, START_OPEN on tick 105 (the stack grows); note 10, STOP on tick 125
+130     29.0  60   0x0      # the run ends on tick 130, OPEN

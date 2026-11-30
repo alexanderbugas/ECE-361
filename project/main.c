@@ -7,8 +7,9 @@
  * Replays a scenario file, as hw06/main.c does: for every tick from 0 to the
  * last one it sets the "world" from the line in force, reads the sensor and
  * the switch through the registers, runs the state machine, writes the LEDs
- * and the RGB LED from the state, stores a record, and prints one trace line.
- * The history stack (week 7) and the report (week 9) are not here yet.
+ * and the RGB LED from the state, stores a record, notes every vent movement
+ * and storm event on the history stack, and prints one trace line. After the
+ * last tick it prints the last 5 notes. The report (week 9) is not here yet.
  */
 
 #include <stdio.h>          /* fopen, fclose, printf, fprintf */
@@ -18,11 +19,36 @@
 #include "scenario.h"       /* scenario_load, scenario_at, scenario_last_tick, scenario_time */
 #include "fsm.h"            /* fsm_tick, fsm_leds, fsm_rgb, status_pack, state_name */
 #include "store.h"          /* store_create, store_insert, store_destroy, record_t */
+#include "aux.h"            /* aux_create, aux_push, aux_pop, aux_note_t */
 
 #define NUM_SWITCHES 1      /* WIND_ALARM */
 #define NUM_LEDS     2      /* MOTOR_OPEN, MOTOR_CLOSE */
+#define LAST_NOTES   5      /* notes printed after the run (the sheet) */
 
 static scenario_t sc;       /* the scenario lines; static: 1000 lines are too big for the stack */
+
+/* after the run: a blank line, then up to LAST_NOTES notes, newest first, and
+   a line if older notes were overwritten (README, "The logbook") */
+static void print_history(aux_t *history) {
+    size_t shown = aux_count(history) < LAST_NOTES ? aux_count(history) : LAST_NOTES;
+    printf("\n");
+    if (shown == 0) {                                           /* nothing moved and no storm */
+        printf("no events\n");
+        return;
+    }
+    printf("last %zu events, newest first:\n", shown);
+    for (size_t i = 0; i < shown; i++) {
+        aux_note_t note;
+        aux_pop(history, &note);                                /* popping is fine: the run is over */
+        char when[32];
+        scenario_time(note.when, when, sizeof when);
+        printf("%s action=%s cause=%s next=%s\n", when, action_name(note.action),
+               event_name(note.cause), state_name(note.next));
+    }
+    if (aux_overwrote(history)) {
+        printf("(older events were overwritten)\n");
+    }
+}
 
 int main(int argc, char *argv[]) {
 
@@ -57,10 +83,21 @@ int main(int argc, char *argv[]) {
     iom361_set_display(false);                                  /*    the LED writes would print between trace lines */
 
     store_t *store = store_create();                            /*    every record of the run */
+    if (store == NULL) {                                        /*    nothing has run yet: stop */
+        fprintf(stderr, "out of memory for the store\n");
+        return 1;
+    }
+    aux_t *history = aux_create(0);                             /*    the history notes; 0: no limit */
+    if (history == NULL) {                                      /*    nothing has run yet: stop */
+        fprintf(stderr, "out of memory for the history\n");
+        store_destroy(store);
+        return 1;
+    }
     fsm_timers_t timers;                                        /*    the event code's memory (SPEC.md) */
     fsm_timers_init(&timers, sc.start);
     state_t state = CLOSED;                                     /*    the initial state */
     int store_full = 0;                                         /*    warn only once */
+    int overwriting = 0;                                        /*    warn only once */
     int last = scenario_last_tick(&sc);                         /* 4. -1 with no data lines: no ticks */
 
     for (int tick = 0; tick <= last; tick++) {
@@ -76,12 +113,21 @@ int main(int argc, char *argv[]) {
         if (rc != 0) {                                          /*    a failed read stops the run */
             fprintf(stderr, "tick %d: sensor_read failed: %d\n", tick, rc);
             store_destroy(store);
+            aux_destroy(history);
             return 1;
         }
         uint32_t switches = iom361_readReg(base, SWITCHES_REG, &rc);   /* d. the switch, through the register */
 
         action_t action;                                        /* e. the state machine: event, step, timers */
-        state = fsm_tick(&timers, state, &reading, switches, NULL, &action);
+        int event;                                              /*    the cause, or -1 */
+        state = fsm_tick(&timers, state, &reading, switches, &event, &action);
+        if (action != A_NONE && action != A_UNDEFINED) {        /*    a vent movement or storm event: note it */
+            aux_note_t note = { .when = now, .action = action, .cause = (event_t)event, .next = state };
+            if (aux_push(history, &note) == 1 && !overwriting) {   /* no room: the oldest note went */
+                fprintf(stderr, "tick %d: out of memory; the oldest history notes are being overwritten\n", tick);
+                overwriting = 1;
+            }
+        }
 
         uint32_t leds = fsm_leds(state);                        /* f. the outputs, from the state */
         iom361_writeReg(base, LEDS_REG, leds, &rc);             /*    both LEDs belong to the vent: a plain write */
@@ -91,8 +137,8 @@ int main(int argc, char *argv[]) {
         uint32_t status = status_pack(state, leds & LED_MOTOR_OPEN, leds & LED_MOTOR_CLOSE,
                                       switches & 0x1u);         /* g. the status word: state, motors, wind */
         record_t record = { .reading = reading, .state = state, .status = status };
-        if (store_insert(store, &record) != 0 && !store_full) { /* h. the store: full after STORE_MAX ticks */
-            fprintf(stderr, "tick %d: the store is full; later records are not kept\n", tick);
+        if (store_insert(store, &record) != 0 && !store_full) { /* h. the store: -1 only if memory runs out */
+            fprintf(stderr, "tick %d: out of memory; later records are not kept\n", tick);
             store_full = 1;
         }
 
@@ -102,6 +148,8 @@ int main(int argc, char *argv[]) {
                when, state_name(state), reading.temp_c, reading.rh_pct, leds, status);
     }
 
-    store_destroy(store);                                       /* 5. done */
+    print_history(history);                                     /* 5. the last 5 notes */
+    store_destroy(store);                                       /* 6. done */
+    aux_destroy(history);
     return 0;
 }

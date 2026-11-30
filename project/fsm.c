@@ -231,7 +231,7 @@ const rgb_t fsm_rgb[N_STATES] = {
     [OPENING]    = { 255, 128,   0 },   /* orange */
     [OPEN]       = { 255,   0,   0 },   /* red */
     [CLOSING]    = { 255, 255,   0 },   /* yellow */
-    [STORM_LOCK] = {   0,   0,   0 },   /* black */
+    [STORM_LOCK] = {   0,   0, 255 },   /* blue */
 };
 
 /* the motor LEDs follow the state: on while that motor runs */

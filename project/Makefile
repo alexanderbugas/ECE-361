@@ -10,8 +10,9 @@ OBJS = main.o sensor.o scenario.o fsm.o store.o aux.o report.o bits.o iom361_r4.
 TEST      = tests/test_all
 TEST_SRCS = tests/test_all.c tests/check.c tests/test_fsm.c tests/test_bits.c \
             tests/test_store.c tests/test_sensor.c tests/test_scenario.c \
-            fsm.c bits.c store.c sensor.c scenario.c iom361_r4.c
-TEST_HDRS = tests/check.h fsm.h bits.h store.h sensor.h scenario.h iom361_r4.h
+            tests/test_aux.c \
+            fsm.c bits.c store.c sensor.c scenario.c aux.c iom361_r4.c
+TEST_HDRS = tests/check.h fsm.h bits.h store.h sensor.h scenario.h aux.h iom361_r4.h
 
 all: $(PROG)
 
@@ -20,12 +21,12 @@ $(PROG): $(OBJS)
 
 # Each .o depends on its .c and on every header that .c includes.
 # If you add or remove an #include, update the matching line here.
-main.o:      main.c iom361_r4.h sensor.h scenario.h fsm.h store.h
+main.o:      main.c iom361_r4.h sensor.h scenario.h fsm.h store.h aux.h
 sensor.o:    sensor.c sensor.h iom361_r4.h
 scenario.o:  scenario.c scenario.h
 fsm.o:       fsm.c fsm.h bits.h sensor.h
 store.o:     store.c store.h sensor.h fsm.h
-aux.o:       aux.c aux.h
+aux.o:       aux.c aux.h fsm.h sensor.h
 report.o:    report.c report.h
 bits.o:      bits.c bits.h
 iom361_r4.o: iom361_r4.c iom361_r4.h

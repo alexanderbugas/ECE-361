@@ -31,11 +31,11 @@ Given by the project sheet.
   | `OPENING`    | orange   | 255, 128, 0                          |
   | `OPEN`       | red      | 255, 0, 0                            |
   | `CLOSING`    | yellow   | 255, 255, 0                          |
-  | `STORM_LOCK` | black    | 0, 0, 0                              |
+  | `STORM_LOCK` | blue     | 0, 0, 255                            |
 
-  The enable bit is always 1, so black is `0x80000000` in the register, not
-  `0x00000000` ("off"), and iom361 prints it with `Enable=ON`. On a real LED,
-  black gives no light, so it would look the same as an LED that is off.
+  Blue was chosen over black for `STORM_LOCK`: a black LED gives no light,
+  so a vent locked for a storm would look the same as a controller that is
+  off, and the storm lock is the state that most needs to be seen.
 - **Readings:** the device accepts every value the sensor can report: about
   −50 to 150 °C and 0 to 100 %RH.
 
@@ -281,29 +281,43 @@ The `OPENING` value matches the sheet's example trace line
   cast would give −0.4 to 0.4 all key 0, a step 1.0 °C wide.)
 - **`record_compare`** compares two records' keys and returns `<0`, `0` or
   `>0`.
-- **Until the tree (week 8)** the store is a sorted array of fixed size, with
-  no `malloc`: at most 5000 records, which is 83 minutes of ticks. When it is
-  full, inserting returns an error. This is to be revisited once `malloc` is
-  covered.
-- **Find by key** calls a function once for every record with that key, the
-  same way the in-order walk calls one for every record.
-- **`store_height`** returns −1 ("not a tree yet") until the tree exists. Its
-  tests are written in week 8.
-- **Duplicate keys: every record is kept.** A count, as in HW4's tally,
-  would keep one record per key and count the rest. Here two records with one
-  key are not the same: 30.1 and 30.4 °C share key 60 but differ in
-  temperature, tick and state. With a count, the sheet's test "insert
-  duplicates and find every one of them" could not pass, and the report could
-  not list a reading that was only counted. In the sorted array, a new record
-  goes after the records with an equal key, so equal keys stay in tick order.
-  Whether the tree (week 8) keeps them as a list in each node or as a
-  tie-break on the timestamp is decided then: in the array the two are the
-  same.
+- **The tree.** A binary search tree with **one node per key**. Each node
+  holds a list of its records, in the order they arrived (oldest first), so
+  equal keys stay in tick order. Smaller keys go left, larger keys right;
+  equal keys never make a new node.
+- **Duplicate keys: every record is kept, in a list in its key's node.** A
+  count, as in HW4's tally, would keep one record per key: 30.1 and 30.4 °C
+  share key 60 but differ in temperature, tick and state, and the sheet's
+  test "insert duplicates and find every one of them" could not pass. The
+  other way to keep them, a tie-break on the timestamp (equal keys go right,
+  as in HW8), makes every record its own node. In a greenhouse the
+  temperature sits still for long stretches: an hour at 25 °C is 3600
+  records with one key, and since each is later than the last, they form a
+  chain 3600 nodes tall. With a list in each node that hour is one node, and
+  the tree can be no taller than the number of 0.5 °C steps (about 400 from
+  −50 to 150 °C).
+- **No fixed size.** Each record and each new key's node comes from
+  `malloc`. A record is allocated before the tree is touched, so an insert
+  that runs out of memory returns −1 and changes nothing; `main` then warns
+  once and goes on without storing. The store does **not** overwrite old
+  records the way the history stack does: the report covers the whole run,
+  and the oldest record could be anywhere in the tree.
+- **Find by key** goes down one path to the key's node and calls a function
+  once for every record in its list, the same way the in-order walk calls
+  one for every record.
+- **`store_height`** counts nodes on the longest path from the root: 0 for an
+  empty store, 1 for one node. Since a node is a key, 100 records at one
+  temperature give height 1; 100 rising 0.5 °C steps give 100 (a chain, the
+  worst case); the same 100 steps inserted middle first give 7 (the best).
+- **Loops and recursion.** Insert and find follow one path down, so they are
+  loops, as in HW8. The walk and the height need both sides of every node,
+  so they are recursive, at most one call per level: about 400 at worst.
+  Destroy is HW8's rotate-and-free loop, with no recursion and no extra
+  memory.
 
 ## Still to come
 
 - the drawing of the state machine
-- the RGB color of each state
 - how the stack grows, and why (week 7)
 - the exact definition of the report (week 9)
 - the answer to the 2038 question

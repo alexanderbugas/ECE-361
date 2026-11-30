@@ -103,7 +103,7 @@ state_t fsm_tick(fsm_timers_t *tm, state_t s, const reading_t *r, uint32_t switc
 typedef struct { uint8_t red; uint8_t green; uint8_t blue; } rgb_t;
 
 /* the color of each state (SPEC.md): CLOSED green, OPENING orange, OPEN red,
-   CLOSING yellow, STORM_LOCK black */
+   CLOSING yellow, STORM_LOCK blue */
 extern const rgb_t fsm_rgb[N_STATES];
 
 /*

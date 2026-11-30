@@ -43,8 +43,39 @@
   passed/failed line for the unit tests and scenarios together, and checked
   that a wrong expected trace makes `make test` fail.
 
+- **Weeks 7 and 8, planning** (2026-11-29): Claude explained the project in
+  three layers and laid out the coming decisions, marking each as settled or
+  the user's. The user chose the history note's fields, overwriting the
+  oldest notes when memory runs out, and tree option A; Claude argued for
+  the store warning without overwriting, and the user agreed.
+- **Step 16**: Claude wrote `aux.[ch]` from HW7's `istack` and
+  `tests/test_aux.c` (38 tests), and checked in a scratch copy that a
+  destroy that does not free the array is caught by the sanitizers.
+- **Step 17**: Claude hooked the stack into `main.c` (a note on every tick
+  with an action, `print_history` after the run) in the layout the user
+  approved. Before saving the five new expected traces, Claude checked with
+  a script that every trace line was unchanged and that the printed notes
+  were exactly the newest state changes in each trace, and ran a sanitized
+  `vent` on every scenario.
+- **Step 18**: the user asked what a scenario is and proposed progress notes
+  to grow the stack; Claude explained the scenario format and argued against
+  the notes. Claude wrote `scenarios/2_growth.txt` with the user's choice,
+  checked all 131 ticks against states worked out by hand, then saved the
+  expected output.
+- **Step 19**: the user asked how recursion and loops differ for the walk
+  and destroy; Claude explained and planned the tree. Claude wrote the tree
+  in `store.c` and the new store tests, and planted four bugs in scratch
+  copies (a destroy that skips the lists, records added at the front, option
+  B, a wrong height): all four were caught.
+- **The `STORM_LOCK` color**: Claude found that `SPEC.md` and `fsm.c` used
+  black while the Decisions table said the color was still open; the user
+  chose blue, and Claude changed the table, its test, and the docs.
+
 ## What it got wrong
 
+- In steps 1 to 4, Claude put black in `SPEC.md` and `fsm.c` for
+  `STORM_LOCK` while recording the color as still open in the Decisions
+  table, and did not flag it. It stayed unnoticed until week 8.
 - In the decision guide, Claude first presented questions the project sheet
   already answers (for example, whether events fire every tick or only on a
   change) as if they were the user's choice. The user pointed this out, and

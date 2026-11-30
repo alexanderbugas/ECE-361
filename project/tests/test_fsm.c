@@ -261,8 +261,8 @@ static void test_outputs(void) {
     check(fsm_rgb[OPENING].red == 255 && fsm_rgb[OPENING].green == 128, "outputs: OPENING is orange");
     check(fsm_rgb[OPEN].red == 255 && fsm_rgb[OPEN].green == 0, "outputs: OPEN is red");
     check(fsm_rgb[CLOSING].red == 255 && fsm_rgb[CLOSING].green == 255, "outputs: CLOSING is yellow");
-    check(fsm_rgb[STORM_LOCK].red == 0 && fsm_rgb[STORM_LOCK].green == 0 && fsm_rgb[STORM_LOCK].blue == 0,
-          "outputs: STORM_LOCK is black");
+    check(fsm_rgb[STORM_LOCK].red == 0 && fsm_rgb[STORM_LOCK].green == 0 && fsm_rgb[STORM_LOCK].blue == 255,
+          "outputs: STORM_LOCK is blue");
     int distinct = 1;
     for (int a = 0; a < N_STATES; a++) {
         for (int b = a + 1; b < N_STATES; b++) {

@@ -11,6 +11,7 @@ void test_bits(void);   /* tests/test_bits.c */
 void test_store(void);  /* tests/test_store.c */
 void test_sensor(void); /* tests/test_sensor.c */
 void test_scenario(void); /* tests/test_scenario.c */
+void test_aux(void);    /* tests/test_aux.c */
 
 int main(void) {
     test_fsm();
@@ -18,5 +19,6 @@ int main(void) {
     test_store();
     test_sensor();
     test_scenario();
+    test_aux();
     return check_report();
 }

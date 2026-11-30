@@ -1,8 +1,8 @@
 /*
  * store: keeps every record of the run (reading, vent state, status word),
  * ordered by temperature in 0.5 C steps. Its type is opaque: only store.c
- * knows what is inside. Until trees are covered in week 8, the inside is a
- * sorted array behind the same interface.
+ * knows what is inside: a binary search tree with one node per key, each
+ * holding its records in a list (SPEC.md, "The store").
  *
  * The key of a record is its temperature in 0.5 C steps, floorf(temp_c * 2):
  * 21.0 to 21.4 C are key 42, 21.5 to 21.9 C are key 43 (SPEC.md, "The store").
@@ -14,9 +14,6 @@
 #include <stdint.h>     /* uint32_t */
 #include "sensor.h"     /* reading_t */
 #include "fsm.h"        /* state_t */
-
-#define STORE_MAX  5000     /* records one store can hold (no malloc yet) */
-#define STORE_POOL 4        /* stores that can exist at the same time */
 
 /* one record: the reading, the state at that moment, and the status word */
 typedef struct {
@@ -48,15 +45,13 @@ int record_compare(const record_t *a, const record_t *b);
 
 /*
  * store_create: a new, empty store
- * Returns: the store, or NULL if STORE_POOL stores are already in use
- * Assumes: nothing. The store comes from a fixed pool inside store.c (no
- *          malloc), so give it back with store_destroy.
+ * Returns: the store, or NULL if memory runs out
+ * Assumes: the caller gives it back with store_destroy
  */
 store_t *store_create(void);
 
 /*
- * store_destroy: gives a store back so that store_create can hand it out
- * again
+ * store_destroy: frees the store and every record in it
  * Takes:   s, a store from store_create, or NULL (which does nothing)
  * Assumes: s is not used again afterwards
  */
@@ -65,8 +60,8 @@ void store_destroy(store_t *s);
 /*
  * store_insert: adds a copy of one record
  * Takes:   s, a store; r, the record to copy in
- * Returns: 0; or -1 and nothing changes if s or r is NULL, or the store
- *          already holds STORE_MAX records
+ * Returns: 0; or -1 and nothing changes if s or r is NULL, or memory
+ *          runs out
  * Assumes: the store keeps its own copy, so r may be reused afterwards
  */
 int store_insert(store_t *s, const record_t *r);
@@ -94,8 +89,10 @@ void store_walk(const store_t *s, store_visit_t visit, void *ctx);
 int store_count(const store_t *s);
 
 /*
- * store_height: the height of the tree
- * Returns: -1 until the tree replaces the array in week 8 ("not a tree yet")
+ * store_height: the height of the tree, counted in nodes: one node per key,
+ *               so 100 records of one key give 1
+ * Returns: the nodes on the longest path from the root down; 0 for an
+ *          empty store or NULL
  */
 int store_height(const store_t *s);
 

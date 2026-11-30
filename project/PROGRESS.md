@@ -1,8 +1,8 @@
 # Progress
 
 *Kept by Claude. One row per module. A step is marked done only when
-`make test` passes with no warnings. Scope for now: the project through week 6
-of the sheet's plan (Table 8). Weeks 7 to 10 are listed at the end, not
+`make test` passes with no warnings. Scope for now: the project through week 8
+of the sheet's plan (Table 8). Weeks 9 and 10 are listed at the end, not
 planned yet.*
 
 *Order of the work (the user's plan): steps 1 to 9 now, then HW6 in `hw06/`
@@ -31,6 +31,10 @@ planned yet.*
 | 13  | `main.c`: replay, trace, LEDs, RGB                    | 6    | **complete** |                       |
 | 14  | scenarios 1, 3, 4, 5, 7 and `regress.sh`              | 5, 6 | **complete** |                       |
 | 15  | `AI_USAGE.md` for the project                         | all  | in progress  |                       |
+| 16  | `aux.[ch]`: the history stack                         | 7    | **complete** |                       |
+| 17  | `main.c`: push notes, print the last 5; traces redone | 7    | **complete** |                       |
+| 18  | scenario 2 (the history grows)                        | 7    | **complete** |                       |
+| 19  | the tree inside `store.c` (option A), height tests    | 8    | **complete** |                       |
 
 ## The plan, one step at a time
 
@@ -114,14 +118,28 @@ batch.
     test` runs the unit tests, then the scenarios.
 15. **`AI_USAGE.md`** for the project, updated with each step.
 
-## Not planned yet (weeks 7 to 10)
+16. **`aux.[ch]`**: HW7's `istack` turned into a stack of history notes
+    (time, action, cause, next state). Room for 8 at first, doubling when
+    full, with `realloc` into a second pointer as in HW7. When it cannot grow
+    (no memory, or the maximum given to `aux_create`), it overwrites the
+    oldest note. Tests from the sheet: pop and peek on an empty stack; push
+    past 8 so that it grows; last in, first out after growing; destroy a
+    stack that is not empty. Also: overwriting with a small maximum.
+17. **`main.c`**: push a note on every tick whose action is not `A_NONE`;
+    print the last 5 on exit (trace mode only); warn on `stderr` the first
+    time a note is overwritten. The five expected traces gain the printout
+    and are checked again. Waits for the user's choice of printout format.
+18. **Scenario 2**: more than 8 notes, so that the history grows.
+19. **The tree** inside `store.c`, behind the same `store.h`: one node per
+    key, each holding its records in a list in tick order (option A).
+    `malloc` per node and per record, as HW8's `bst_insert`: allocate first,
+    so a failure changes nothing. `STORE_MAX` and `STORE_POOL` go. Height
+    tests after 1, 2 and 100 inserts.
+
+## Not planned yet (weeks 9 and 10)
 
 | Module                        | Week | Note                                                         |
 | ----------------------------- | ---- | ------------------------------------------------------------ |
-| `aux.[ch]`: the history stack | 7    | starts with room for 8 and doubles: needs `malloc`/`realloc` |
-| scenario 2 (the stack grows)  | 7    |                                                              |
-| the tree inside `store.c`     | 8    | nodes need `malloc`, or a fixed pool; height tests           |
-| duplicates in the tree        | 8    | README question 3                                            |
 | `report.[ch]` and `--report`  | 9    |                                                              |
 | scenario 6 (the report)       | 9    |                                                              |
 | the rest of `SPEC.md`         | 10   | drawing, 2038, the two paragraphs                            |

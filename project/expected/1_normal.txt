@@ -64,3 +64,9 @@
 2026-10-06 08:01:03 state=CLOSED temp=24.0 rh=70.0 leds=0x0 status=0x00000000
 2026-10-06 08:01:04 state=CLOSED temp=24.0 rh=70.0 leds=0x0 status=0x00000000
 2026-10-06 08:01:05 state=CLOSED temp=24.0 rh=70.0 leds=0x0 status=0x00000000
+
+last 4 events, newest first:
+2026-10-06 08:01:00 action=STOP cause=MOTOR_CLOSE_20 next=CLOSED
+2026-10-06 08:00:40 action=START_CLOSE cause=COOL_DRY next=CLOSING
+2026-10-06 08:00:25 action=STOP cause=MOTOR_OPEN_20 next=OPEN
+2026-10-06 08:00:05 action=START_OPEN cause=COOL_ENABLE next=OPENING
